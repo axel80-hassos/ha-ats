@@ -59,7 +59,7 @@ async def test_pdf_endpoint_accepts_only_known_pdf_in_private_archive(tmp_path, 
     assert response.headers["X-Content-Type-Options"] == "nosniff"
     assert response.headers["Content-Disposition"].startswith("inline;")
     response = await view.get(SimpleNamespace(query={"download": "1"}), "2026", "INV_1")
-    assert response.headers["Content-Disposition"] == 'attachment; filename="INV_1.pdf"'
+    assert response.headers["Content-Disposition"] == 'attachment; filename="2026-05-19-bolletta-acqua-ats-INV_1.pdf"'
     assert response.headers["Referrer-Policy"] == "no-referrer"
 
 
@@ -95,7 +95,9 @@ async def test_pdf_endpoint_fetches_missing_local_file_once(tmp_path, monkeypatc
         response = await view.get(None, "2026", "INV_1")
         assert isinstance(response, web.FileResponse)
     assert fetch.await_count == 1
-    assert (tmp_path / "2026" / "INV_1.pdf").read_bytes() == b"%PDF-1.7 TEST"
+    # Nuovo archivio locale: <utenza>/<anno>/AAAA-MM-GG-bolletta-acqua-ats-<numero>.pdf
+    assert (tmp_path / "SUPPLY_1" / "2026" / "2026-05-19-bolletta-acqua-ats-INV_1.pdf").read_bytes() == b"%PDF-1.7 TEST"
+    assert not (tmp_path / "2026" / "INV_1.pdf").exists()
 
 
 @pytest.mark.asyncio
@@ -344,7 +346,7 @@ async def test_native_signed_download_is_authenticated(hass, hass_client_no_auth
     assert (await client.get(signed.replace("INV_1", "INV_2"))).status == 401
     response = await client.get(signed)
     assert response.status == 200 and await response.read() == b"%PDF-1.7 TEST"
-    assert response.headers["Content-Disposition"] == 'attachment; filename="INV_1.pdf"'
+    assert response.headers["Content-Disposition"] == 'attachment; filename="2026-05-19-bolletta-acqua-ats-INV_1.pdf"'
     assert response.headers["Cache-Control"] == "no-store, private"
 
 async def test_missing_nas_pdf_is_archived_once_for_concurrent_requests(tmp_path, monkeypatch):

@@ -104,7 +104,7 @@ class ATSInvoicePDFView(HomeAssistantView):
             if excluded:
                 archive = None  # make existing historic local copies readable without archiving them
             filename = await invoice_filename(
-                self._hass, archive, year, number, matched_issued, matched_supply
+                self._hass, archive, year, number, matched_issued, matched_supply, _PDF_ROOT
             )
         except ATSInvoiceDownloadError as err:
             raise web.HTTPServiceUnavailable(text=str(err)) from None

@@ -269,13 +269,14 @@ def local_relative_name(year: str, number: str, supply: str, issued: datetime | 
 
 async def invoice_filename(
     hass: HomeAssistant, archive: InvoiceArchive | None, year: str, number: str,
-    issued: datetime | None = None, supply: str | None = None,
+    issued: datetime | None = None, supply: str | None = None, local_root: Path | None = None,
 ) -> Path:
     if archive is None:
-        legacy = _PDF_ROOT / f"{year}/{number}.pdf"
+        base = local_root or _PDF_ROOT
+        legacy = base / f"{year}/{number}.pdf"
         if not supply or not _SAFE_NAME.fullmatch(supply):
             return legacy
-        current = _PDF_ROOT / local_relative_name(year, number, supply, issued)
+        current = base / local_relative_name(year, number, supply, issued)
 
         def _resolve_local() -> Path:
             # Files saved before the utenza folder keep working until they are renamed.
